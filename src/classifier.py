@@ -21,6 +21,9 @@ granite, and metals under confining pressures 0–100 MPa.
 
 import numpy as np
 
+# np.trapz was renamed to np.trapezoid in NumPy 2.0; keep both working.
+_trapezoid = getattr(np, "trapezoid", None) or np.trapz
+
 
 class BrittleDuctileClassifier:
     # Strain thresholds (dimensionless)
@@ -58,7 +61,7 @@ class BrittleDuctileClassifier:
         yield_idx = params['yield_idx']
 
         softening_grad = self._softening_gradient(strain, stress, peak_idx, fail_idx)
-        energy_to_frac = float(np.trapz(stress[:fail_idx + 1], strain[:fail_idx + 1]))
+        energy_to_frac = float(_trapezoid(stress[:fail_idx + 1], strain[:fail_idx + 1]))
         elastic_energy  = 0.5 * params['yield_stress_MPa'] * params['yield_strain']
         energy_ratio    = (elastic_energy / energy_to_frac
                            if energy_to_frac > 0 else 1.0)
